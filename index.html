@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026巨特暑期 · 大语言模型应用开发与项目案例实战培训</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --bg-dark: #0f0f1e;
+            --bg-darker: #08080f;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(30, 30, 50, 0.6);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* 动态背景画布 */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ============ Hero 区 ============ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 24px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 40%, rgba(99, 102, 241, 0.25), transparent 60%),
+                        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15), transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.15), transparent 50%);
+            z-index: -1;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 50px;
+            font-size: 14px;
+            color: #c7d2fe;
+            margin-bottom: 32px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #34d399;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #34d399;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 68px);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 50%, #f0abfc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.9s ease 0.1s both;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(18px, 2.5vw, 24px);
+            color: var(--text-muted);
+            max-width: 720px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.9s ease 0.2s both;
+        }
+
+        .hero .subtitle .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.9s ease 0.3s both;
+        }
+
+        .btn {
+            padding: 16px 36px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.55);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-light);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            margin-top: 64px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.9s ease 0.4s both;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat .num {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat .label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ============ 通用区块 ============ */
+        section.block {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-tag {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        /* ============ 特色卡片 ============ */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 28px;
+            backdrop-filter: blur(12px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* ============ 课程模块 ============ */
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .module {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .module:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .module-num {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(6, 182, 212, 0.12);
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+
+        .module h3 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .module p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .module-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .module-tags span {
+            font-size: 12px;
+            color: #c7d2fe;
+            background: rgba(99, 102, 241, 0.15);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+
+        /* ============ 时间线 ============ */
+        .timeline {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary), transparent);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 70px;
+            padding-bottom: 40px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 15px;
+            top: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 16px rgba(99, 102, 241, 0.6);
+        }
+
+        .timeline-item h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .timeline-item .date {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* ============ CTA 区 ============ */
+        .cta-section {
+            text-align: center;
+            padding: 80px 24px;
+            margin: 40px 24px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(236, 72, 153, 0.1));
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            backdrop-filter: blur(12px);
+        }
+
+        .cta-section h2 {
+            font-size: clamp(26px, 4vw, 38px);
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .cta-section p {
+            color: var(--text-muted);
+            font-size: 18px;
+            margin-bottom: 32px;
+        }
+
+        /* ============ 页脚 ============ */
+        footer {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        footer .footer-logo {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        /* ============ 动画 ============ */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 768px) {
+            .hero-stats { gap: 28px; }
+            .stat .num { font-size: 28px; }
+            section.block { padding: 60px 0; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="badge">
+            <span class="dot"></span>
+            <span>2026 暑期招生进行中</span>
+        </div>
+        <h1>大语言模型应用开发<br>与项目案例实战培训</h1>
+        <p class="subtitle">
+            从 <span class="highlight">Prompt 工程</span> 到 <span class="highlight">智能体开发</span>，<br>
+            暑期高密度实战训练，带你独立构建可落地的 AI 应用。
+        </p>
+        <div class="hero-cta">
+            <a href="#modules" class="btn btn-primary">
+                <span>立即查看课程</span>
+                <span>→</span>
+            </a>
+            <a href="#features" class="btn btn-ghost">了解培训特色</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat">
+                <div class="num">5+</div>
+                <div class="label">实战项目案例</div>
+            </div>
+            <div class="stat">
+                <div class="num">20+</div>
+                <div class="label">核心技术模块</div>
+            </div>
+            <div class="stat">
+                <div class="num">100%</div>
+                <div class="label">动手实践驱动</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 培训特色 -->
+    <section class="block" id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">为什么选择我们</div>
+                <h2>培训核心特色</h2>
+                <p>告别纸上谈兵，每一个知识点都对应真实项目中的解决方案。</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🚀</div>
+                    <h3>项目驱动教学</h3>
+                    <p>以真实业务场景为主线，从需求拆解到上线部署，完整跑通一个 AI 应用的全生命周期。</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🧠</div>
+                    <h3>大模型深度实践</h3>
+                    <p>掌握主流大模型 API 调用、Function Calling、RAG 检索增强、上下文工程等核心能力。</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🤖</div>
+                    <h3>智能体从零搭建</h3>
+                    <p>构建多步推理、工具调用、记忆管理的自主智能体，理解 Agentic Workflow 的设计精髓。</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">💻</div>
+                    <h3>工程化能力</h3>
+                    <p>向量数据库、流式响应、并发处理、成本优化——把 Demo 打磨成生产级应用。</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🎯</div>
+                    <h3>案例贴近前沿</h3>
+                    <p>覆盖智能客服、知识库问答、内容生成、数据分析等当下最热的 LLM 落地方向。</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">👥</div>
+                    <h3>全程陪伴辅导</h3>
+                    <p>导师答疑 + 代码评审 + 小组协作，遇到问题随时有人帮，学得会更要做得出来。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 课程模块 -->
+    <section class="block" id="modules">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">课程体系</div>
+                <h2>核心技术模块</h2>
+                <p>由浅入深、循序渐进，构建完整的大模型应用开发知识树。</p>
+            </div>
+            <div class="modules">
+                <div class="module reveal">
+                    <span class="module-num">模块 01</span>
+                    <h3>大模型基础与生态</h3>
+                    <p>理解 Transformer 架构、Token 机制，熟悉主流模型与开发工具链。</p>
+                    <div class="module-tags">
+                        <span>Transformer</span><span>API 调用</span><span>开发环境</span>
+                    </div>
+                </div>
+                <div class="module reveal">
+                    <span class="module-num">模块 02</span>
+                    <h3>Prompt 工程实战</h3>
+                    <p>掌握提示词设计原则、Few-shot、思维链，让模型稳定输出高质量结果。</p>
+                    <div class="module-tags">
+                        <span>Prompt 设计</span><span>CoT 思维链</span><span>输出结构化</span>
+                    </div>
+                </div>
+                <div class="module reveal">
+                    <span class="module-num">模块 03</span>
+                    <h3>RAG 检索增强生成</h3>
+                    <p>文档切分、向量化、混合检索，搭建能"读懂企业知识"的问答系统。</p>
+                    <div class="module-tags">
+                        <span>向量数据库</span><span>Embedding</span><span>知识库问答</span>
+                    </div>
+                </div>
+                <div class="module reveal">
+                    <span class="module-num">模块 04</span>
+                    <h3>Function Calling 与工具调用</h3>
+                    <p>让大模型调用外部 API、查询数据库、操作工具，突破纯文本交互边界。</p>
+                    <div class="module-tags">
+                        <span>工具调用</span><span>API 集成</span><span>MCP 协议</span>
+                    </div>
+                </div>
+                <div class="module reveal">
+                    <span class="module-num">模块 05</span>
+                    <h3>智能体 Agent 开发</h3>
+                    <p>多步规划、记忆管理、反思机制，构建能自主完成复杂任务的智能体。</p>
+                    <div class="module-tags">
+                        <span>Agent 框架</span><span>记忆系统</span><span>多智能体</span>
+                    </div>
+                </div>
+                <div class="module reveal">
+                    <span class="module-num">模块 06</span>
+                    <h3>项目实战与部署</h3>
+                    <p>综合应用所学，独立完成一个完整 AI 项目并部署上线，积累作品集。</p>
+                    <div class="module-tags">
+                        <span>全栈整合</span><span>性能优化</span><span>上线部署</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学习路径 -->
+    <section class="block" id="path">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">暑期节奏</div>
+                <h2>学习路径一览</h2>
+                <p>高密度、有节奏的暑期训练计划。</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item reveal">
+                    <div class="timeline-dot"></div>
+                    <h3>第一阶段 · 夯实基础</h3>
+                    <div class="date">Week 1</div>
+                    <p>大模型原理、API 接入、Prompt 工程，建立核心认知与开发手感。</p>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-dot"></div>
+                    <h3>第二阶段 · 进阶能力</h3>
+                    <div class="date">Week 2</div>
+                    <p>RAG、Function Calling、向量检索，掌握企业级应用的关键技术。</p>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-dot"></div>
+                    <h3>第三阶段 · 智能体实战</h3>
+                    <div class="date">Week 3</div>
+                    <p>Agent 设计与多智能体协作，构建能自主推理的智能应用。</p>
+                </div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-dot"></div>
+                    <h3>第四阶段 · 项目交付</h3>
+                    <div class="date">Week 4</div>
+                    <p>完整项目开发、评审优化、部署上线，带走属于自己的 AI 作品。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="container">
+        <div class="cta-section reveal">
+            <h2>准备好开启你的 AI 开发之旅了吗？</h2>
+            <p>巨特 2026 暑期实战训练营，名额有限，期待与你相遇。</p>
+            <a href="#" class="btn btn-primary">
+                <span>立即报名参加</span>
+                <span>→</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-logo">巨特 · JUTE</div>
+        <p>2026 暑期 · 大语言模型应用开发与项目案例实战培训</p>
+        <p style="margin-top:8px; opacity:0.6;">© 2026 JUTE Summer LLM Training. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // ============ 粒子背景动画 ============
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * height;
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > width) this.speedX *= -1;
+                if (this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(129, 140, 248, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(90, Math.floor((width * height) / 18000));
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+        initParticles();
+        window.addEventListener('resize', initParticles);
+
+        function connect() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 130) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - dist / 130) * 0.15})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            connect();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // ============ 滚动渐显 ============
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
